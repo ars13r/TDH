@@ -402,3 +402,19 @@ img {
   font-weight: 600;
   text-decoration: none;
 }
+
+/* Footer service-area links */
+.footer-areas {
+  font-size: 0.95rem;
+  color: #4b5563;
+}
+
+.footer-areas a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-areas a:hover {
+  text-decoration: underline;
+}
