@@ -375,13 +375,15 @@ body {
 
 /* Footer */
 .footer-email,
-.footer-phone {
+.footer-phone,
+.footer-listing {
   color: #9ca3af;
   text-decoration: none;
 }
 
 .footer-email:hover,
-.footer-phone:hover {
+.footer-phone:hover,
+.footer-listing:hover {
   text-decoration: underline;
 }
 
@@ -401,4 +403,20 @@ img {
   color: #2563eb;
   font-weight: 600;
   text-decoration: none;
+}
+
+/* Footer service-area links */
+.footer-areas {
+  font-size: 0.95rem;
+  color: #4b5563;
+}
+
+.footer-areas a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-areas a:hover {
+  text-decoration: underline;
 }
