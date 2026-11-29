@@ -420,3 +420,87 @@ img {
 .footer-areas a:hover {
   text-decoration: underline;
 }
+
+/* ===== Mobile header, action bar and tap targets ===== */
+
+/* Bottom action bar: hidden on desktop */
+.mobile-action-bar {
+  display: none;
+}
+
+/* Footer links: easier to tap */
+.footer-email,
+.footer-phone,
+.footer-listing,
+.footer-areas a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 640px) {
+  /* Phone banner: one line instead of two */
+  .header-phone-banner .header-phone-text {
+    font-size: 1rem;
+  }
+
+  /* Logo and tagline side by side, smaller */
+  .header-left {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .logo-img {
+    max-width: 72px;
+  }
+
+  .service-area {
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  .site-header {
+    padding: 0.5rem 0;
+  }
+
+  .header-layout {
+    gap: 0.5rem;
+  }
+
+  /* Bottom action bar */
+  .mobile-action-bar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background: #111827;
+    border-top: 1px solid #1f2933;
+    padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+    gap: 0.5rem;
+  }
+
+  .mobile-action-bar a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    border-radius: 999px;
+    background: #374151;
+    color: #f9fafb;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-action-bar a.mobile-action-book {
+    background: #2563eb;
+  }
+
+  /* Keep the footer from hiding behind the bar */
+  body {
+    padding-bottom: 72px;
+  }
+}
