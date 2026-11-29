@@ -16,7 +16,7 @@
 
   gtag('config', 'AW-10858871856');
 </script>
-<script src="assets/js/analytics.js" defer></script>
+<script src="assets/js/analytics.js"></script>
     <script>
   gtag('config', 'AW-10858871856/oqoQCNfugskZELD49Lko', {
     'phone_conversion_number': '(919) 410-7597'
@@ -162,9 +162,20 @@
         <!-- Your CRM / Jobber embed -->
         <div id="bf75173d-27f4-4fad-9542-e6360af10cb8-1993308"></div>
         <link rel="stylesheet" href="https://d3ey4dbjkt2f6s.cloudfront.net/assets/external/work_request_embed.css" media="screen" />
-        <script src="https://d3ey4dbjkt2f6s.cloudfront.net/assets/static_link/work_request_embed_snippet.js"
-          clienthub_id="bf75173d-27f4-4fad-9542-e6360af10cb8-1993308"
-          form_url="https://clienthub.getjobber.com/client_hubs/bf75173d-27f4-4fad-9542-e6360af10cb8/public/work_request/embedded_work_request_form?form_id=1993308">
+        <!-- Loads the Jobber form. Jobber only reads UTM tags from this page's
+             address, so when the visitor landed on another page first, the visit's
+             source (from assets/js/analytics.js) is added to the form link. -->
+        <script>
+          (function () {
+            var formUrl = "https://clienthub.getjobber.com/client_hubs/bf75173d-27f4-4fad-9542-e6360af10cb8/public/work_request/embedded_work_request_form?form_id=1993308";
+            var onPage = /[?&](utm_[a-z]+|gclid|msclkid|fbclid)=/.test(window.location.search);
+            if (!onPage && window.tdhAddSource) formUrl = window.tdhAddSource(formUrl);
+            var s = document.createElement("script");
+            s.src = "https://d3ey4dbjkt2f6s.cloudfront.net/assets/static_link/work_request_embed_snippet.js";
+            s.setAttribute("clienthub_id", "bf75173d-27f4-4fad-9542-e6360af10cb8-1993308");
+            s.setAttribute("form_url", formUrl);
+            document.currentScript.insertAdjacentElement("afterend", s);
+          })();
         </script>
       </div>
     </section>
