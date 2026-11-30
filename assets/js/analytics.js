@@ -7,7 +7,7 @@
 //
 // Events sent (mark book_online_click as a key event in GA4):
 //   book_online_click  link to the Jobber online booking page
-//   estimate_click     link to the Free Virtual Estimates page
+//   estimate_click     link to the Free Virtual Estimates page or its form
 //   phone_click        tel: link
 //   text_click         sms: link
 // Each event has link_text and link_location (mobile_bar, header, footer or page).
@@ -122,7 +122,7 @@
     var href = link.getAttribute('href') || '';
     var name = null;
     if (href.indexOf('clienthub.getjobber.com/booking') !== -1) name = 'book_online_click';
-    else if (href.indexOf('free-virtual-estimates') !== -1) name = 'estimate_click';
+    else if (href.indexOf('free-virtual-estimates') !== -1 || href === '#estimate-form') name = 'estimate_click';
     else if (href.indexOf('tel:') === 0) name = 'phone_click';
     else if (href.indexOf('sms:') === 0) name = 'text_click';
     if (!name) return;
