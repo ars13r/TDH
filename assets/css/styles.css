@@ -339,7 +339,7 @@ body {
 /* Two cards side by side for call/text + email */
 .contact-options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1rem;
   margin-top: 1.5rem;
 }
@@ -358,6 +358,7 @@ body {
 }
 
 .contact-card-body a {
+  overflow-wrap: anywhere;
   color: #2563eb;
   text-decoration: none;
   font-weight: 600;
@@ -439,6 +440,10 @@ img {
 }
 
 @media (max-width: 640px) {
+  .contact-card {
+    padding: 1.25rem;
+  }
+
   /* Phone banner: one line instead of two */
   .header-phone-banner .header-phone-text {
     font-size: 1rem;
