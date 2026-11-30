@@ -22,44 +22,65 @@
 // request form. See sourceFromLanding() for the rules.
 (function () {
   var GA4_ID = 'G-1PF61FG2XQ';
+  var CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'msclkid', 'fbclid'];
   var SOURCE_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term',
-    'utm_content', 'gclid', 'msclkid', 'fbclid'];
-  var STORE = 'tdh_source';
+    'utm_content'].concat(CLICK_IDS);
+  var STORE = 'tdh_source_v2';
 
-  // Where this visit came from, worked out on the page the visitor landed on:
-  // 1. UTM tags or ad click IDs in the address (gclid = Google Ads,
-  //    msclkid = Microsoft Ads, fbclid = Facebook)
-  // 2. Otherwise the site they came from (Google or Bing search = organic)
-  // Returns null when there is nothing new (an internal page, or a direct visit).
+  // Local previews and test copies must not send data to the live property.
+  if (!/^(www\.)?thedependablehandyman\.com$/.test(window.location.hostname)) {
+    window['ga-disable-' + GA4_ID] = true;
+  }
+
+  // Set when the source came only from an ad click ID GA4 does not label itself,
+  // so GA4 and Jobber record the same thing.
+  var gaCampaign = null;
+
+  // Where this visit came from, worked out on the page the visitor landed on.
+  // GA4 also reads UTM tags on Jobber's pages, so these must match what GA4
+  // would record. Never invent a source for a direct visit, and never tag our
+  // own site or Jobber as the source.
   function sourceFromLanding() {
     var found = {};
     var params = new URLSearchParams(window.location.search);
     SOURCE_KEYS.forEach(function (k) {
       var v = params.get(k);
-      if (v) found[k] = v.slice(0, 100);
+      if (v) found[k] = CLICK_IDS.indexOf(k) === -1 ? v.slice(0, 100) : v;
     });
-    if (!found.utm_source) {
-      if (found.gclid) { found.utm_source = 'google'; found.utm_medium = found.utm_medium || 'cpc'; }
-      else if (found.msclkid) { found.utm_source = 'bing'; found.utm_medium = found.utm_medium || 'cpc'; }
-      else if (found.fbclid) { found.utm_source = 'facebook'; found.utm_medium = found.utm_medium || 'social'; }
-    }
     if (found.utm_source) return found;
+    if (found.gclid || found.gbraid || found.wbraid) {
+      found.utm_source = 'google';
+      found.utm_medium = found.utm_medium || 'cpc';
+      return found;
+    }
+    if (found.msclkid || found.fbclid) {
+      found.utm_source = found.msclkid ? 'bing' : 'facebook';
+      found.utm_medium = found.utm_medium || (found.msclkid ? 'cpc' : 'social');
+      gaCampaign = { campaign_source: found.utm_source, campaign_medium: found.utm_medium };
+      if (found.utm_campaign) gaCampaign.campaign_name = found.utm_campaign;
+      return found;
+    }
 
-    var ref = '';
-    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
-    if (!ref || ref === window.location.hostname) return null;
-    if (/(^|\.)google\./.test(ref)) return { utm_source: 'google', utm_medium: 'organic' };
-    if (/(^|\.)bing\.com$/.test(ref)) return { utm_source: 'bing', utm_medium: 'organic' };
-    return { utm_source: ref.replace(/^www\./, ''), utm_medium: 'referral' };
+    var ref;
+    try { ref = new URL(document.referrer); } catch (e) { return null; }
+    if (!/^https?:$/.test(ref.protocol)) return null;
+    var host = ref.hostname.replace(/^www\./, '');
+    if (host === window.location.hostname.replace(/^www\./, '')) return null;
+    if (/(^|\.)getjobber\.com$/.test(host)) return null;
+    if (/^google\.[a-z.]+$/.test(host)) return { utm_source: 'google', utm_medium: 'organic' };
+    if (/^bing\.com$/.test(host)) return { utm_source: 'bing', utm_medium: 'organic' };
+    if (/^duckduckgo\.com$/.test(host)) return { utm_source: 'duckduckgo', utm_medium: 'organic' };
+    if (/(^|\.)search\.yahoo\.com$/.test(host)) return { utm_source: 'yahoo', utm_medium: 'organic' };
+    return { utm_source: host, utm_medium: 'referral' };
   }
 
   var source = null;
+  try { source = sourceFromLanding(); } catch (e) {}
   try {
-    source = sourceFromLanding();
     if (source) sessionStorage.setItem(STORE, JSON.stringify(source));
     else source = JSON.parse(sessionStorage.getItem(STORE) || 'null');
   } catch (e) {}
-  if (!source) source = { utm_source: 'website' };
+  source = source || {};
 
   // Adds the visit's source to a Jobber link, keeping any tags it already has.
   window.tdhAddSource = function (url) {
@@ -83,10 +104,10 @@
 
   if (typeof window.gtag !== 'function') return;
 
-  window.gtag('config', GA4_ID, {
-    // Keep the same visitor when they move to Jobber's booking pages
-    linker: { domains: ['clienthub.getjobber.com'] }
-  });
+  // Keep the same visitor when they move to Jobber's booking pages
+  var config = { linker: { domains: ['clienthub.getjobber.com'] } };
+  for (var key in gaCampaign) config[key] = gaCampaign[key];
+  window.gtag('config', GA4_ID, config);
 
   function where(link) {
     if (link.closest('.mobile-action-bar')) return 'mobile_bar';
