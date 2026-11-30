@@ -5,14 +5,13 @@
 // customer can reach us, so GA4 can show which pages and traffic sources
 // turn into bookings, calls and texts.
 //
-// Events sent (mark book_online_click as a key event in GA4):
-//   book_online_click  link to the Jobber online booking page
+// Events sent (online booking was removed Nov 2026):
 //   estimate_click     link to the Free Virtual Estimates page or its form
 //   phone_click        tel: link
 //   text_click         sms: link
 // Each event has link_text and link_location (mobile_bar, header, footer or page).
 //
-// Jobber sends its own "purchase" event to GA4 when a booking is finished,
+// Jobber sends its own "generate_lead" event to GA4 when a request is sent,
 // once the same GA4 ID is added to the forms in Jobber's settings.
 //
 // Lead source for Jobber: Jobber saves utm_source as the client's lead source
@@ -121,8 +120,7 @@
     if (!link) return;
     var href = link.getAttribute('href') || '';
     var name = null;
-    if (href.indexOf('clienthub.getjobber.com/booking') !== -1) name = 'book_online_click';
-    else if (href.indexOf('free-virtual-estimates') !== -1 || href === '#estimate-form') name = 'estimate_click';
+    if (href.indexOf('free-virtual-estimates') !== -1 || href === '#estimate-form') name = 'estimate_click';
     else if (href.indexOf('tel:') === 0) name = 'phone_click';
     else if (href.indexOf('sms:') === 0) name = 'text_click';
     if (!name) return;
