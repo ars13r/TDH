@@ -84,12 +84,21 @@
   } catch (e) {}
   source = source || {};
 
+  // The TDH dashboard counts Jobber lead source "Google" as paid Search, so only
+  // ad visits may use that name. Free Google results go in as google_organic.
+  // Only Jobber sees this name; GA4 keeps google / organic.
+  function jobberSource() {
+    var paid = source.gclid || source.gbraid || source.wbraid ||
+      /^(cpc|ppc|paid.*)$/i.test(source.utm_medium || '');
+    return /^google$/i.test(source.utm_source) && !paid ? 'google_organic' : source.utm_source;
+  }
+
   // Adds the visit's source to a Jobber link, keeping any tags it already has.
   window.tdhAddSource = function (url) {
     try {
       var u = new URL(url, window.location.href);
       JOBBER_KEYS.forEach(function (k) {
-        if (source[k] && !u.searchParams.has(k)) u.searchParams.set(k, source[k]);
+        if (source[k] && !u.searchParams.has(k)) u.searchParams.set(k, k === 'utm_source' ? jobberSource() : source[k]);
       });
       return u.toString();
     } catch (e) {
