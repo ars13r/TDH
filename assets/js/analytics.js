@@ -14,16 +14,19 @@
 // Jobber sends its own "generate_lead" event to GA4 when a request is sent,
 // once the same GA4 ID is added to the forms in Jobber's settings.
 //
-// Lead source for Jobber: Jobber saves utm_source as the client's lead source
-// (and the other UTM tags in its lead source report) when they are on the
-// booking or request link. This file remembers where the visitor came from
-// for the whole visit and adds it to every Jobber link and to the embedded
-// request form. See sourceFromLanding() for the rules.
+// Lead source for Jobber: this file remembers where the visitor came from for
+// the whole visit and adds it to the Jobber request form, so the lead source in
+// Jobber reads "google", "bing" and so on. See JOBBER_KEYS and
+// sourceFromLanding() for the rules.
 (function () {
   var GA4_ID = 'G-1PF61FG2XQ';
   var CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'msclkid', 'fbclid'];
   var SOURCE_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term',
     'utm_content'].concat(CLICK_IDS);
+  // What Jobber gets. Not utm_campaign: Jobber uses it as the client's lead
+  // source instead of utm_source (tested Nov 29, 2026), so Google Ads leads were
+  // named after the campaign number. GA4 still gets every tag.
+  var JOBBER_KEYS = ['utm_source', 'utm_medium'].concat(CLICK_IDS);
   var STORE = 'tdh_source_v2';
 
   // Local previews and test copies must not send data to the live property.
@@ -85,8 +88,8 @@
   window.tdhAddSource = function (url) {
     try {
       var u = new URL(url, window.location.href);
-      Object.keys(source).forEach(function (k) {
-        if (!u.searchParams.has(k)) u.searchParams.set(k, source[k]);
+      JOBBER_KEYS.forEach(function (k) {
+        if (source[k] && !u.searchParams.has(k)) u.searchParams.set(k, source[k]);
       });
       return u.toString();
     } catch (e) {
