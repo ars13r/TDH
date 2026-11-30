@@ -16,7 +16,7 @@
 //
 // Lead source for Jobber: this file remembers where the visitor came from for
 // the whole visit and adds it to the Jobber request form, so the lead source in
-// Jobber reads "google", "bing" and so on. See JOBBER_KEYS and
+// Jobber reads "Google Ads", "Google Organic", "Bing" and so on. See JOBBER_KEYS and
 // sourceFromLanding() for the rules.
 (function () {
   var GA4_ID = 'G-1PF61FG2XQ';
@@ -84,13 +84,14 @@
   } catch (e) {}
   source = source || {};
 
-  // The TDH dashboard counts Jobber lead source "Google" as paid Search, so only
-  // ad visits may use that name. Free Google results go in as google_organic.
-  // Only Jobber sees this name; GA4 keeps google / organic.
+  // Names for Google visits in Jobber: google_ads for ads, google_organic for free
+  // results. The TDH dashboard counts "Google Ads" (and older "Google") as paid
+  // Search. Only Jobber sees these names; GA4 keeps google / cpc and google / organic.
   function jobberSource() {
+    if (!/^google$/i.test(source.utm_source)) return source.utm_source;
     var paid = source.gclid || source.gbraid || source.wbraid ||
       /^(cpc|ppc|paid.*)$/i.test(source.utm_medium || '');
-    return /^google$/i.test(source.utm_source) && !paid ? 'google_organic' : source.utm_source;
+    return paid ? 'google_ads' : 'google_organic';
   }
 
   // Adds the visit's source to a Jobber link, keeping any tags it already has.
